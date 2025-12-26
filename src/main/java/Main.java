@@ -9,7 +9,7 @@ void main() {
         serverSocket = new ServerSocket(port);
         serverSocket.setReuseAddress(true);
 
-        while (!serverSocket.isClosed()) {
+        while (true) {
             clientSocket = serverSocket.accept();
             ex.execute(new RedisHandler(clientSocket));
         }

@@ -15,13 +15,17 @@ public class RedisHandler implements Runnable {
     @Override
     public void run() {
         try (
-                socket;
                 var input = socket.getInputStream();
                 var output = socket.getOutputStream()
         ) {
             var responseWriter = new RedisResponseWriter(output);
 
-            responseWriter.writeMessage("PONG");
+            while (socket.isConnected()) {
+                var buff = new byte[32];
+                input.read(buff);
+                responseWriter.writeMessage("PONG");
+            }
+
 
         } catch (IOException e) {
             throw new RuntimeException(e);
