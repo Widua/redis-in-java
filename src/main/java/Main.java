@@ -1,28 +1,28 @@
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
+import internal.handler.RedisHandler;
 
-public class Main {
-  public static void main(String[] args){
-    System.out.println("Logs from your program will appear here!");
+void main() {
 
-        ServerSocket serverSocket = null;
-        Socket clientSocket = null;
-        int port = 6379;
-        try {
-          serverSocket = new ServerSocket(port);
-          serverSocket.setReuseAddress(true);
-          clientSocket = serverSocket.accept();
-        } catch (IOException e) {
-          System.out.println("IOException: " + e.getMessage());
-        } finally {
-          try {
-            if (clientSocket != null) {
-              clientSocket.close();
-            }
-          } catch (IOException e) {
-            System.out.println("IOException: " + e.getMessage());
-          }
+    ServerSocket serverSocket = null;
+    Socket clientSocket = null;
+    int port = 6379;
+    try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {
+        serverSocket = new ServerSocket(port);
+        serverSocket.setReuseAddress(true);
+
+        while (!serverSocket.isClosed()) {
+            clientSocket = serverSocket.accept();
+            ex.execute(new RedisHandler(clientSocket));
         }
-  }
+
+    } catch (IOException e) {
+        IO.println("IOException: " + e.getMessage());
+    } finally {
+        try {
+            if (clientSocket != null) {
+                clientSocket.close();
+            }
+        } catch (IOException e) {
+            IO.println("IOException: " + e.getMessage());
+        }
+    }
 }
